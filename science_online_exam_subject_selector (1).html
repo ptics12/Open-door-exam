@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Science Exam – Chapter Selection</title>
+<style>
+body{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Ubuntu;background:#eef2ff;margin:0}
+header{background:#4338ca;color:#fff;padding:16px;text-align:center;font-size:20px;font-weight:700}
+.container{padding:16px;max-width:720px;margin:auto}
+.card{background:#fff;border-radius:14px;padding:16px;margin-bottom:16px;box-shadow:0 8px 22px rgba(0,0,0,.08)}
+button{width:100%;padding:14px;border:none;border-radius:12px;background:#4338ca;color:#fff;font-size:16px;margin-top:12px;cursor:pointer}
+button.secondary{background:#16a34a}
+.option{padding:12px;border:2px solid #ddd;border-radius:10px;margin:10px 0;cursor:pointer;position:relative;overflow:hidden;transition:all .2s ease;background:#fff}
+.option.selected{background:#e0e7ff;border-color:#4338ca;box-shadow:0 0 0 2px rgba(67,56,202,.25);transform:scale(1.02)}
+.option.correct{background:#dcfce7;border-color:#16a34a}
+.option.wrong{background:#fee2e2;border-color:#dc2626}
+.option .ripple{position:absolute;border-radius:50%;transform:scale(0);animation:ripple .6s linear;background:rgba(67,56,202,.35);pointer-events:none}
+@keyframes ripple{to{transform:scale(4);opacity:0}}
+.hidden{display:none}
+.footer{text-align:center;color:#555;font-size:13px;margin-top:24px}
+</style>
+</head>
+<body>
+<header>Science Online Exam (Hard Mode)</header>
+<div class="container">
+
+<div id="select" class="card">
+<h3>Select Chapter</h3>
+<button onclick="startExam('fibres')">Chapter 14: Fibres & Fabrics</button>
+<button onclick="startExam('food')">Chapter 12: Food for Plants & Animals</button>
+<button onclick="startExam('safety')">Chapter 16: Safety Measures</button>
+<p style="font-size:13px;color:#555">30 HARD questions • Randomised every attempt</p>
+</div>
+
+<div id="exam" class="hidden">
+  <div id="question" class="card"></div>
+  <div id="options"></div>
+  <button class="secondary" onclick="nextQ()">Next</button>
+</div>
+
+<div id="result" class="hidden card"></div>
+
+<div class="footer">✔ Very Hard • ✔ Chapter-wise • ✔ Auto Shuffle</div>
+</div>
+
+<script>
+// ---------- Utility ----------
+function shuffle(arr){ return arr.sort(()=>Math.random()-0.5); }
+
+// Ripple effect
+function createRipple(event, element){
+  const circle=document.createElement('span');
+  const diameter=Math.max(element.clientWidth, element.clientHeight);
+  const radius=diameter/2;
+  circle.style.width=circle.style.height=`${diameter}px`;
+  const rect=element.getBoundingClientRect();
+  circle.style.left=`${event.clientX - rect.left - radius}px`;
+  circle.style.top=`${event.clientY - rect.top - radius}px`;
+  circle.classList.add('ripple');
+  const ripple=element.getElementsByClassName('ripple')[0];
+  if(ripple){ ripple.remove(); }
+  element.appendChild(circle);
+}
+
+// ---------- Question Data ----------
+const data={
+  fibres: shuffle([
+    {q:"Which sequence correctly represents cotton to cloth?",o:["Spinning → Ginning → Weaving","Harvesting → Ginning → Spinning → Weaving","Ginning → Harvesting → Spinning → Weaving","Harvesting → Spinning → Ginning → Weaving"],a:1},
+    {q:"Cotton fibres are obtained from the ___ of the plant",o:["stem","leaves","seeds","roots"],a:2},
+    {q:"Which step removes seeds from cotton?",o:["Carding","Spinning","Ginning","Weaving"],a:2},
+    {q:"Big reels of yarn used in weaving are called",o:["bales","cones","bobbins","bundles"],a:2},
+    {q:"Which fibre is made from hardened saliva?",o:["wool","cotton","silk","linen"],a:2},
+    {q:"Rearing silkworms requires",o:["cotton plants","flax plants","mulberry leaves","jute plants"],a:2},
+    {q:"Which is NOT a natural fibre?",o:["linen","wool","rayon","silk"],a:2},
+    {q:"Which process makes fibres parallel before spinning (wool)?",o:["shearing","weaving","carding","ginning"],a:2},
+    {q:"The machine used to weave yarn into cloth is",o:["reel","loom","gin","spindle"],a:1},
+    {q:"Why cotton clothes are preferred in summer?",o:["reflect heat","absorb moisture","trap air","are shiny"],a:1},
+    {q:"Synthetic fibres generally",o:["absorb water","catch fire easily","do not allow air to pass","decay quickly"],a:2},
+    {q:"Linen is obtained from",o:["cotton plant","jute plant","flax plant","hemp plant"],a:2},
+    {q:"Which step comes immediately after shearing?",o:["spinning","weaving","carding","knitting"],a:2},
+    {q:"Which fibre is strongest among these?",o:["cotton","wool","rayon","nylon"],a:3},
+    {q:"Synthetic fibres are popular mainly because of",o:["softness","shine","strength and durability","water absorption"],a:2},
+    {q:"Ginning was traditionally done",o:["by loom","by hand","by spindle","by reel"],a:1},
+    {q:"Which fibre comes from animals?",o:["linen","nylon","wool","jute"],a:2},
+    {q:"Which fibre does NOT wrinkle easily?",o:["cotton","silk","nylon","linen"],a:2},
+    {q:"Weaving uses ___ sets of yarn",o:["one","two","three","four"],a:1},
+    {q:"Which fibre is obtained from sheep hair?",o:["silk","linen","cotton","wool"],a:3},
+    {q:"A cotton boll contains",o:["leaves","flowers","fibres and seeds","roots"],a:2},
+    {q:"Which step makes yarn into fabric?",o:["spinning","weaving","ginning","carding"],a:1},
+    {q:"Rayon is best described as",o:["natural","semi-synthetic","animal fibre","plant fibre"],a:1},
+    {q:"Which fibre burns easily and sticks to skin?",o:["cotton","wool","nylon","linen"],a:2},
+    {q:"Shearing should not harm sheep because",o:["wool regrows","skin is removed","sheep die","wool is artificial"],a:0},
+    {q:"Which is a correct pair?",o:["Ginning – yarn","Spinning – fibre","Weaving – fabric","Shearing – cotton"],a:2},
+    {q:"Which is NOT needed for spinning?",o:["fibres","bobbins","loom","spindle"],a:2},
+    {q:"Synthetic fibres are made from",o:["plants","animals","chemicals","soil"],a:2},
+    {q:"Which fibre keeps us warm in winter?",o:["cotton","linen","wool","rayon"],a:2},
+    {q:"Knitting differs from weaving because it uses",o:["two yarn sets","one yarn","no yarn","fibres only"],a:1}
+  ]),
+  food: shuffle([
+    {q:"Food prepared in leaves is mainly",o:["protein","fat","glucose","starch"],a:2},
+    {q:"Extra food in plants is stored as",o:["glucose","protein","starch","cellulose"],a:2},
+    {q:"Chlorophyll helps plants to",o:["absorb water","absorb minerals","absorb sunlight","release oxygen"],a:2},
+    {q:"Carbon dioxide enters leaves through",o:["veins","roots","stomata","stem"],a:2},
+    {q:"Which is NOT needed for photosynthesis?",o:["sunlight","chlorophyll","oxygen","water"],a:2},
+    {q:"Plants that eat insects are",o:["saprophytes","parasites","insectivorous","herbivorous"],a:2},
+    {q:"Venus flytrap traps insects using",o:["sticky juice","trigger hairs","thorns","poison"],a:1},
+    {q:"Pitcher plant digests insects using",o:["water","enzymes","sunlight","chlorophyll"],a:1},
+    {q:"Plants without chlorophyll are",o:["autotrophs","producers","non-green plants","herbivores"],a:2},
+    {q:"Indian pipe is an example of",o:["parasite","saprophyte","producer","insectivore"],a:1},
+    {q:"Animals that eat only plants",o:["omnivores","carnivores","herbivores","producers"],a:2},
+    {q:"Animals that eat both plants and animals",o:["herbivores","omnivores","carnivores","decomposers"],a:1},
+    {q:"Correct food chain is",o:["Lion→Deer→Grass","Grass→Deer→Lion","Deer→Grass→Lion","Grass→Lion→Deer"],a:1},
+    {q:"A food web shows",o:["single chain","many food chains","habitat","ecosystem only"],a:1},
+    {q:"Which is a producer?",o:["lion","grass","frog","hawk"],a:1},
+    {q:"Which animal is a carnivore?",o:["cow","goat","lion","rabbit"],a:2},
+    {q:"The kitchen of the plant is",o:["root","stem","leaf","flower"],a:2},
+    {q:"Which gas is released during photosynthesis?",o:["carbon dioxide","oxygen","nitrogen","hydrogen"],a:1},
+    {q:"Mushrooms get food from",o:["sunlight","green plants","dead matter","soil minerals"],a:2},
+    {q:"Which one completes the chain? Grass → Rabbit → ___",o:["frog","snake","lion","hawk"],a:2},
+    {q:"Which plant traps insects with sticky tentacles?",o:["pitcher plant","venus flytrap","sundew","cactus"],a:2},
+    {q:"Omnivores are important because they",o:["eat only meat","eat only plants","balance food chains","make food"],a:2},
+    {q:"Photosynthesis occurs only in",o:["roots","stems","green parts","flowers"],a:2},
+    {q:"Which is NOT an insectivorous plant?",o:["sundew","pitcher plant","venus flytrap","rose"],a:3},
+    {q:"The main source of energy for food chains",o:["plants","sun","animals","soil"],a:1},
+    {q:"Which is a decomposer?",o:["frog","eagle","mushroom","grass"],a:2},
+    {q:"Food chain shows",o:["energy flow","water cycle","oxygen cycle","nitrogen cycle"],a:0},
+    {q:"Plants are called producers because they",o:["eat insects","make their own food","eat animals","depend on others"],a:1},
+    {q:"Which part carries food from leaves?",o:["roots","veins","stomata","soil"],a:1},
+    {q:"Which animal is an omnivore?",o:["cow","lion","bear","goat"],a:2}
+  ]),
+  safety: shuffle([
+    {q:"The basic medical help given to an injured person is called",o:["first help","first aid","second aid","basic aid"],a:1},
+    {q:"A crack in the bone is known as",o:["sprain","wound","fracture","burn"],a:2},
+    {q:"A violent twist causing ligament injury is called",o:["fracture","sprain","burn","cut"],a:1},
+    {q:"Which doctor treats bone and joint disorders?",o:["Dentist","Orthopaedic doctor","Cardiologist","Surgeon"],a:1},
+    {q:"For a minor burn, the first step is to apply",o:["ointment","ice or cold water","bandage","cotton"],a:1},
+    {q:"Blisters are formed in case of",o:["minor burns","severe burns","cuts","sprains"],a:1},
+    {q:"Blisters on burns should",o:["be pricked","be covered tightly","not be pricked","be rubbed"],a:2},
+    {q:"Blood oozing out of the body indicates a",o:["fracture","burn","wound","sprain"],a:2},
+    {q:"Before tending a wound, hands should be washed with",o:["water only","soap and water","antiseptic","alcohol"],a:1},
+    {q:"Which item is used to cover a wound?",o:["cotton wool","sterile gauze","bandage roll","tape"],a:1},
+    {q:"If a wound is serious, the injured should be",o:["left alone","given water","taken to a doctor","made to sleep"],a:2},
+    {q:"Seat belts are mandatory for",o:["only driver","front-seat rider","driver and front-seat rider","all passengers"],a:2},
+    {q:"Airbags in cars help to",o:["decorate","reduce speed","save lives","increase comfort"],a:2},
+    {q:"Fire alarms warn people in case of",o:["earthquake","fire","flood","accident"],a:1},
+    {q:"People must evacuate buildings when",o:["lights go off","fire alarm rings","it rains","power fails"],a:1},
+    {q:"Fire extinguishers are mandatory in",o:["parks","public buildings","homes only","fields"],a:1},
+    {q:"Which safety equipment is used in aeroplanes?",o:["helmets","oxygen masks","fire buckets","umbrellas"],a:1},
+    {q:"Emergency exits are important in",o:["schools only","buses only","public transport","parks"],a:2},
+    {q:"Life jackets are mainly used during",o:["road travel","rail travel","air travel","water travel"],a:3},
+    {q:"Which safety rule applies to sports?",o:["ignore rules","use safety equipment","play without rest","avoid practice"],a:1},
+    {q:"A first-aid box should be kept",o:["locked","hidden","handy","outside"],a:2},
+    {q:"Antiseptic liquid is used to",o:["heal fracture","clean wounds","reduce fever","treat burns"],a:1},
+    {q:"ORS is used to treat",o:["fever","dehydration","fracture","burns"],a:1},
+    {q:"Which is NOT a first-aid item?",o:["gauze","adhesive tape","ORS","hammer"],a:3},
+    {q:"Oxygen masks in planes drop when",o:["engine stops","there is low oxygen","landing","takeoff"],a:1},
+    {q:"Which vehicle safety item inflates automatically?",o:["seat belt","airbag","helmet","life jacket"],a:1},
+    {q:"In case of fire, people should",o:["run randomly","hide","evacuate","sleep"],a:2},
+    {q:"A wound is best described as",o:["bone crack","ligament tear","cut or hole","muscle pain"],a:2},
+    {q:"Sprain affects mainly the",o:["bone","muscle","ligament","skin"],a:2},
+    {q:"Which place must have safety measures?",o:["schools","shopping malls","railway stations","all of these"],a:3}
+  ])
+};
+
+// ---------- Exam Logic ----------
+let chapter=[], i=0, score=0;
+
+window.startExam=function(c){
+  chapter = shuffle([...data[c]]);
+  i = 0; score = 0;
+  document.getElementById('select').classList.add('hidden');
+  document.getElementById('exam').classList.remove('hidden');
+  showQ();
+}
+
+function showQ(){
+  const q=chapter[i];
+  document.getElementById('question').innerHTML=`<b>Q${i+1}/${chapter.length}.</b> ${q.q}`;
+  const o=document.getElementById('options');
+  o.innerHTML='';
+  shuffle(q.o.map((t,idx)=>({t,idx}))).forEach(obj=>{
+    const d=document.createElement('div');
+    d.className='option';
+    d.textContent=obj.t;
+    d.onclick=(e)=>{ createRipple(e,d); selectOption(d,obj.idx); };
+    o.appendChild(d);
+  });
+}
+
+function selectOption(el, idx){
+  const q=chapter[i];
+  document.querySelectorAll('.option').forEach(o=>o.classList.remove('selected'));
+  el.classList.add('selected');
+  q.user = idx;
+}
+
+window.nextQ=function(){
+  i++;
+  if(i < chapter.length) showQ(); else endExam();
+}
+
+function endExam(){
+  document.getElementById('exam').classList.add('hidden');
+  const r=document.getElementById('result');
+  let scoreCalc=0;
+  chapter.forEach(q=>{ if(q.user===q.a) scoreCalc++; });
+  const pass = scoreCalc >= Math.ceil(chapter.length*0.6) ? 'PASS' : 'FAIL';
+  let html=`<h2>Result: ${pass}</h2><p>Score: ${scoreCalc}/${chapter.length}</p><hr>`;
+  chapter.forEach((q,idx)=>{
+    html+=`<p><b>Q${idx+1}. ${q.q}</b></p>`;
+    q.o.forEach((opt,i)=>{
+      let style='';
+      if(i===q.a) style='style="color:green;font-weight:bold"';
+      if(q.user===i && i!==q.a) style='style="color:red"';
+      html+=`<div ${style}>• ${opt}</div>`;
+    });
+  });
+  html+=`<button onclick="location.reload()">Restart Exam</button>`;
+  r.innerHTML=html;
+  r.classList.remove('hidden');
+}
+</script>
+</body>
+</html>
